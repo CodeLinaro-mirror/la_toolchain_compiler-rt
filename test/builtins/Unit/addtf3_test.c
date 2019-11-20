@@ -1,4 +1,5 @@
 // RUN: %clang_builtins %s %librt -o %t && %run %t
+// REQUIRES: librt_has_addtf3
 //===--------------- addtf3_test.c - Test __addtf3 ------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -75,23 +76,34 @@ int main()
                      UINT64_C(0x61e58dd6c51eb77c)))
         return 1;
 
-#if (defined(__arm__) || defined(__aarch64__)) && defined(__ARM_FP)
+#if (defined(__arm__) || defined(__aarch64__)) && defined(__ARM_FP) || \
+    defined(i386) || defined(__x86_64__)
     // Rounding mode tests on supported architectures
-    long double m = 1234.0L, n = 0.01L;
+    const long double m = 1234.0L, n = 0.01L;
+
     fesetround(FE_UPWARD);
-    if (__addtf3(m, n) != 1235.0L)
+    if (test__addtf3(m, n,
+                     UINT64_C(0x40093480a3d70a3d),
+                     UINT64_C(0x70a3d70a3d70a3d8)))
         return 1;
 
     fesetround(FE_DOWNWARD);
-    if (__addtf3(m, n) != 1234.0L)
+    if (test__addtf3(m, n,
+                     UINT64_C(0x40093480a3d70a3d),
+                     UINT64_C(0x70a3d70a3d70a3d7)))
         return 1;
 
+
     fesetround(FE_TOWARDZERO);
-    if (__addtf3(m, n) != 1234.0L)
+    if (test__addtf3(m, n,
+                     UINT64_C(0x40093480a3d70a3d),
+                     UINT64_C(0x70a3d70a3d70a3d7)))
         return 1;
 
     fesetround(FE_TONEAREST);
-    if (__addtf3(m, n) != 1234.0L)
+    if (test__addtf3(m, n,
+                     UINT64_C(0x40093480a3d70a3d),
+                     UINT64_C(0x70a3d70a3d70a3d7)))
         return 1;
 #endif
 
